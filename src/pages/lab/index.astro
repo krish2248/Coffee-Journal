@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Coffee extraction calculator — TDS, extraction yield and the brewing control chart" description="Enter TDS, dose and beverage weight to get extraction yield, plotted on the SCA brewing control chart (18–22 % extraction, 1.15–1.35 % TDS)." active="Lab">
+  <h1>Extraction lab</h1>
+  <p class="lede">Got a refractometer? Enter your numbers to see where your cup lands on the brewing control chart.</p>
+  <div class="timer">
+    <form class="card calc-grid" style="padding:var(--space-5)" id="ey">
+      <label>Coffee dose (g) <input name="dose" type="number" step="0.1" value="18" inputmode="decimal" /></label>
+      <label>Beverage weight (g) <input name="bev" type="number" step="1" value="250" inputmode="decimal" /></label>
+      <label>TDS (%) <input name="tds" type="number" step="0.01" value="1.30" inputmode="decimal" /></label>
+      <label>Extraction yield <output id="ey-out" class="tabular"></output></label>
+      <p id="verdict" style="grid-column:1/-1;margin:0;font-weight:600"></p>
+      <p class="muted" style="grid-column:1/-1;margin:0">Extraction yield = TDS × beverage weight ÷ dose. For filter, weigh the brewed coffee (not the water you poured — the grounds keep about twice their weight).</p>
+    </form>
+    <svg class="control-chart" viewBox="0 0 520 380" role="img" aria-label="Brewing control chart with your cup marked" id="chart">
+      <g class="grid" id="grid"></g>
+      <rect class="ideal" id="ideal" />
+      <text id="ideal-label">SCA ideal</text>
+      <circle class="dot" id="dot" r="9" />
+    </svg>
+  </div>
+  <script>
+    const form = document.getElementById('ey') as HTMLFormElement;
+    const P = { l: 50, r: 20, t: 20, b: 40 }, W = 520, H = 380;
+    const EY = [14, 26], TDS = [0.9, 1.7];
+    const X = (v: number) => P.l + ((v - EY[0]) / (EY[1] - EY[0])) * (W - P.l - P.r);
+    const Y = (v: number) => H - P.b - ((v - TDS[0]) / (TDS[1] - TDS[0])) * (H - P.t - P.b);
+    const g = document.getElementById('grid')!;
+    let html = '';
+    for (let e = 14; e <= 26; e += 2) html += `<line x1="${X(e)}" y1="${P.t}" x2="${X(e)}" y2="${H - P.b}"/><text x="${X(e)}" y="${H - P.b + 18}" text-anchor="middle">${e}%</text>`;
+    for (let t = 0.9; t <= 1.71; t += 0.1) html += `<line x1="${P.l}" y1="${Y(t)}" x2="${W - P.r}" y2="${Y(t)}"/><text x="${P.l - 8}" y="${Y(t) + 4}" text-anchor="end">${t.toFixed(1)}</text>`;
+    html += `<text x="${W / 2}" y="${H - 4}" text-anchor="middle">Extraction yield</text><text x="14" y="${H / 2}" transform="rotate(-90 14 ${H / 2})" text-anchor="middle">TDS (%)</text>`;
+    g.innerHTML = html;
+    const ideal = document.getElementById('ideal')!;
+    Object.entries({ x: X(18), y: Y(1.35), width: X(22) - X(18), height: Y(1.15) - Y(1.35) }).forEach(([k, v]) => ideal.setAttribute(k, String(v)));
+    const lab = document.getElementById('ideal-label')!;
+    lab.setAttribute('x', String(X(20)));
+    lab.setAttribute('y', String(Y(1.35) - 6));
+    lab.setAttribute('text-anchor', 'middle');
+    const upd = () => {
+      const f = new FormData(form);
+      const dose = Number(f.get('dose')), bev = Number(f.get('bev')), tds = Number(f.get('tds'));
+      const ey = dose > 0 ? (tds * bev) / dose : 0;
+      document.getElementById('ey-out')!.textContent = `${ey.toFixed(1)} %`;
+      const dot = document.getElementById('dot')!;
+      dot.setAttribute('cx', String(X(Math.max(EY[0], Math.min(EY[1], ey)))));
+      dot.setAttribute('cy', String(Y(Math.max(TDS[0], Math.min(TDS[1], tds)))));
+      const strength = tds < 1.15 ? 'weak' : tds > 1.35 ? 'strong' : 'ideal strength';
+      const ext = ey < 18 ? 'under-extracted (try finer / hotter / longer)' : ey > 22 ? 'over-extracted (try coarser / cooler / shorter)' : 'well extracted';
+      document.getElementById('verdict')!.textContent = `Your cup is ${strength} and ${ext}.`;
+    };
+    form.addEventListener('input', upd);
+    upd();
+  </script>
+</Base>

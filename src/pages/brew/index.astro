@@ -1,0 +1,144 @@
+---
+import Base from '../../layouts/Base.astro';
+import { METHODS, RECIPES } from '../../data/brew';
+---
+<Base title="Coffee brew timer — V60, AeroPress, French press, Chemex, Moka, espresso" description="A free brew timer with pour schedules: pick a method, set your dose and ratio, and follow the steps. Works offline and keeps your screen awake." active="Brew timer">
+  <h1>Brew timer</h1>
+  <div class="timer">
+    <div>
+      <div class="methods" role="group" aria-label="Method">{METHODS.map((m) => <button class="btn" data-method={m.id} aria-pressed="false">{m.name}</button>)}</div>
+      <p class="muted" id="m-short"></p>
+      <label class="muted">Or a recipe: <select id="recipe"><option value="">—</option>{RECIPES.map((r) => <option value={r.id}>{r.name}</option>)}</select></label>
+      <div class="calc-grid card" style="padding:var(--space-4);margin-top:var(--space-3)">
+        <label>Coffee (g) <input id="dose" type="number" min="5" max="80" step="0.5" inputmode="decimal" /></label>
+        <label>Ratio 1: <input id="ratio" type="number" min="1.5" max="20" step="0.5" inputmode="decimal" /></label>
+        <label>Water (g) <output id="water" class="tabular"></output></label>
+        <label>Temperature <output id="temp"></output></label>
+        <label style="grid-column:1/-1">Grind <output id="grind" style="font-size:var(--step-0)"></output></label>
+      </div>
+      <p class="muted" id="tip"></p>
+      <ol class="schedule" id="schedule" aria-label="Pour schedule"></ol>
+    </div>
+    <div>
+      <div class="dial" role="timer" aria-live="off">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52" /><circle class="prog" id="prog" cx="60" cy="60" r="52" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" /></svg>
+        <div class="readout"><span class="clock" id="clock">0:00</span><span class="target tabular" id="target"></span></div>
+      </div>
+      <p class="now" id="now" aria-live="assertive">Ready when you are.</p>
+      <div class="row" style="justify-content:center"><button class="btn btn-primary" id="start" style="min-width:9em">Start</button><button class="btn" id="reset">Reset</button></div>
+      <p class="muted" style="text-align:center">Sound and vibration at every step · screen stays on while brewing · works offline</p>
+    </div>
+  </div>
+  <script>
+    import { tone, store } from '../../kit/kit';
+    import { METHODS as methods, RECIPES as recipes, type Step } from '../../data/brew';
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const params = new URLSearchParams(location.search);
+    let methodId = params.get('method') ?? store.get('coffee:method', 'v60');
+    let recipe = recipes.find((r) => r.id === params.get('recipe')) ?? null;
+    let dose = 0, ratio = 0, steps: Step[] = [], total = 0;
+    let startAt = 0, raf = 0, running = false, lastIdx = -1;
+    let wake: { release(): Promise<void> } | null = null;
+
+    const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+    function load() {
+      const m = methods.find((x) => x.id === methodId) ?? methods[0];
+      methodId = m.id;
+      document.querySelectorAll<HTMLButtonElement>('[data-method]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.method === m.id)));
+      if (recipe) {
+        dose = recipe.dose;
+        ratio = +(recipe.water / recipe.dose).toFixed(1);
+      } else {
+        const saved = store.get<Record<string, { dose: number; ratio: number }>>('coffee:dial', {})[m.id];
+        dose = saved?.dose ?? m.dose;
+        ratio = saved?.ratio ?? m.ratio;
+      }
+      ($('dose') as HTMLInputElement).value = String(dose);
+      ($('ratio') as HTMLInputElement).value = String(ratio);
+      $('m-short').textContent = recipe ? recipe.blurb : m.short;
+      $('tip').textContent = m.tip;
+      compute();
+    }
+    function compute() {
+      const m = methods.find((x) => x.id === methodId)!;
+      dose = Number(($('dose') as HTMLInputElement).value) || m.dose;
+      ratio = Number(($('ratio') as HTMLInputElement).value) || m.ratio;
+      const water = Math.round(dose * ratio);
+      $('water').textContent = `${water} g`;
+      $('temp').textContent = recipe?.temp ?? m.temp;
+      $('grind').textContent = recipe?.grind ?? m.grind;
+      if (recipe) {
+        const k = water / recipe.water;
+        steps = recipe.schedule.map((s) => ({ ...s, water: s.water ? Math.round(s.water * k) : undefined }));
+      } else steps = m.schedule(dose, water);
+      total = steps[steps.length - 1].at;
+      $('schedule').innerHTML = steps.map((s, i) => `<li data-i="${i}"><b class="tabular">${fmt(s.at)}</b><span>${s.label}</span><span class="tabular">${s.water ? `${s.water} g` : ''}</span></li>`).join('');
+      if (!recipe) {
+        const all = store.get<Record<string, { dose: number; ratio: number }>>('coffee:dial', {});
+        all[m.id] = { dose, ratio };
+        store.set('coffee:dial', all);
+      }
+      reset();
+    }
+    function cue(final = false) {
+      if (final) [784, 988, 1175].forEach((f, i) => tone({ freq: f, dur: 0.35, type: 'triangle', gain: 0.2, delay: i * 0.12 }));
+      else [880, 1320].forEach((f, i) => tone({ freq: f, dur: 0.15, type: 'sine', gain: 0.22, delay: i * 0.13 }));
+      navigator.vibrate?.(final ? [200, 100, 200, 100, 400] : [120, 60, 120]);
+    }
+    function tick() {
+      const t = (performance.now() - startAt) / 1000;
+      $('clock').textContent = fmt(t);
+      ($('prog') as unknown as SVGCircleElement).style.strokeDashoffset = String(Math.max(0, 1 - t / total));
+      let idx = -1;
+      steps.forEach((s, i) => { if (t >= s.at) idx = i; });
+      if (idx !== lastIdx) {
+        lastIdx = idx;
+        const s = steps[idx];
+        $('now').textContent = s.label;
+        $('target').textContent = s.water ? `scale → ${s.water} g` : '';
+        document.querySelectorAll('#schedule li').forEach((li, i) => { li.classList.toggle('done', i < idx); li.classList.toggle('current', i === idx); });
+        cue(idx === steps.length - 1);
+      }
+      if (t >= total) return stop(true);
+      raf = requestAnimationFrame(tick);
+    }
+    async function start() {
+      running = true;
+      startAt = performance.now();
+      lastIdx = -1;
+      $('start').textContent = 'Stop';
+      try { wake = await (navigator as Navigator & { wakeLock?: { request(t: 'screen'): Promise<{ release(): Promise<void> }> } }).wakeLock?.request('screen') ?? null; } catch { wake = null; }
+      tick();
+    }
+    function stop(done = false) {
+      running = false;
+      cancelAnimationFrame(raf);
+      $('start').textContent = done ? 'Brew again' : 'Start';
+      void wake?.release();
+      wake = null;
+      if (done) {
+        $('now').textContent = 'Done — enjoy your cup ☕';
+        const n = store.get<number>('coffee:brews', 0) + 1;
+        store.set('coffee:brews', n);
+      }
+    }
+    function reset() {
+      stop();
+      $('clock').textContent = '0:00';
+      ($('prog') as unknown as SVGCircleElement).style.strokeDashoffset = '1';
+      $('now').textContent = 'Ready when you are.';
+      $('target').textContent = steps[0]?.water ? `first: ${steps[0].water} g` : '';
+      document.querySelectorAll('#schedule li').forEach((li) => li.classList.remove('done', 'current'));
+    }
+    document.querySelectorAll<HTMLButtonElement>('[data-method]').forEach((b) => b.addEventListener('click', () => { methodId = b.dataset.method!; recipe = null; ($('recipe') as HTMLSelectElement).value = ''; store.set('coffee:method', methodId); load(); }));
+    $('recipe').addEventListener('change', (e) => { recipe = recipes.find((r) => r.id === (e.target as HTMLSelectElement).value) ?? null; if (recipe) methodId = recipe.method; load(); });
+    $('dose').addEventListener('input', compute);
+    $('ratio').addEventListener('input', compute);
+    $('start').addEventListener('click', () => (running ? stop() : start()));
+    $('reset').addEventListener('click', reset);
+    window.addEventListener('keydown', (e) => { if (e.key === ' ' && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); $('start').click(); } });
+    if (recipe) ($('recipe') as HTMLSelectElement).value = recipe.id;
+    load();
+  </script>
+</Base>

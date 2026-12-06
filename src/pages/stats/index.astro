@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import { coffees } from '../../data/coffees';
+import { processFamily, roastOrder, roasterStats, takeaway } from '../../lib/derive';
+import { bars, scatter, mean } from '../../lib/charts';
+const byProcess = [...new Set(coffees.map((c) => processFamily(c.process)))].map((f) => {
+  const g = coffees.filter((c) => processFamily(c.process) === f);
+  return { label: f, value: mean(g.map((c) => c.rating)), n: g.length };
+}).sort((a, b) => b.n - a.n);
+const byRoast = roastOrder.map((r) => {
+  const g = coffees.filter((c) => c.roast === r);
+  return { label: r, value: mean(g.map((c) => c.flavorProfile.acidity)), n: g.length };
+}).filter((g) => g.n);
+const alt = coffees.filter((c) => c.elevation).map((c) => {
+  const nums = c.elevation!.match(/\d+/g)!.map(Number);
+  return { x: mean(nums), y: c.rating, label: c.name };
+});
+const priced = coffees.filter((c) => c.price);
+const rs = roasterStats().filter((r) => r.n >= 2);
+const dist = [0, 1, 2, 3, 4, 5].map((s) => ({ label: `${s}★`, value: coffees.filter((c) => Math.round(c.rating) === s).length, n: coffees.filter((c) => Math.round(c.rating) === s).length }));
+---
+<Base title="Coffee stats — what my ratings say about process, roast and roasters" description={`Charts from ${coffees.length} rated coffees: rating by process, acidity by roast level, roaster leaderboard — each with its sample size and an honest takeaway.`} active="Stats">
+  <h1>What the numbers say</h1>
+  <p class="lede">Charts from {coffees.length} coffees I've rated. Every chart shows its sample size, and small samples say so — this is one person's palate, not science.</p>
+
+  <section class="card chart-card">
+    <h2>Rating by process</h2>
+    <Fragment set:html={bars(byProcess, 5, '★')} />
+    <p class="takeaway">{takeaway(byProcess, 'rating')}</p>
+  </section>
+
+  <section class="card chart-card">
+    <h2>Acidity by roast level</h2>
+    <Fragment set:html={bars(byRoast, 10)} />
+    <p class="takeaway">{takeaway(byRoast, 'perceived acidity (0–10)')}</p>
+  </section>
+
+  <section class="card chart-card">
+    <h2>How ratings are spread</h2>
+    <Fragment set:html={bars(dist, Math.max(...dist.map((d) => d.value)))} />
+    <p class="takeaway">{dist.find((d) => d.label === '5★')!.value} of {coffees.length} coffees got 5 stars and {dist[0].value} got zero — I don't grade on a curve.</p>
+  </section>
+
+  <section class="card chart-card">
+    <h2>Altitude vs rating</h2>
+    <Fragment set:html={scatter(alt, 'Altitude (m)', 'Rating')} />
+    <p class="takeaway">Only {alt.length} of {coffees.length} bags list an altitude, so there's nothing to conclude yet. Roasters: please print it on the bag.</p>
+  </section>
+
+  <section class="card chart-card">
+    <h2>Price per cup</h2>
+    <p class="takeaway">{priced.length ? `${priced.length} coffees have a price recorded.` : 'No prices recorded yet — the data model is ready (price per bag and grams); the chart appears once prices are added.'}</p>
+  </section>
+
+  <section class="card chart-card">
+    <h2>Roaster leaderboard</h2>
+    <p class="muted">Roasters with at least two coffees tasted.</p>
+    <Fragment set:html={bars(rs.map((r) => ({ label: r.name, value: r.avg, n: r.n })), 5, '★')} />
+    <p class="takeaway">{rs.length ? `${rs[0].name} leads with ${rs[0].avg.toFixed(1)} over ${rs[0].n} coffees.` : 'No roaster has two coffees yet.'}</p>
+  </section>
+</Base>

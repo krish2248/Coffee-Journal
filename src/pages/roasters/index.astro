@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import { roasterStats, url } from '../../lib/derive';
+const rs = roasterStats();
+---
+<Base title={`${rs.length} specialty coffee roasters, rated`} description="Every roaster in the journal with how many of their coffees I've tasted and their average rating." active="Roasters">
+  <h1>Roasters</h1>
+  <p class="lede">Ranked by the average rating of their coffees I've tasted. Roasters with only one coffee are listed after those with two or more — one bag isn't a verdict.</p>
+  <table class="tbl">
+    <thead><tr><th>#</th><th>Roaster</th><th>Country</th><th>Coffees</th><th>Average</th><th>Known for</th></tr></thead>
+    <tbody>
+      {rs.map((r, i) => (
+        <tr><td class="tabular">{i + 1}</td><td><b>{r.name}</b><br /><small class="muted">{r.location}</small></td><td>{r.country}</td><td class="tabular">{r.n}</td><td class="tabular">{Number.isNaN(r.avg) ? '–' : r.avg.toFixed(1)}</td><td><small>{r.specialty}</small>{r.affiliateUrl && <> · <a class="affiliate" href={r.affiliateUrl} rel="sponsored noopener">shop</a></>}</td></tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="muted">Want a roaster added? <a href={url('journal/')}>Log it in your own journal</a> first.</p>
+</Base>

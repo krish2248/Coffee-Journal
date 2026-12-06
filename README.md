@@ -1,179 +1,27 @@
 # Coffee Journal
 
-A personal coffee tasting journal and discovery platform built with modern web technologies. This application serves as a comprehensive digital record of specialty coffee experiences, featuring detailed tasting notes, roaster profiles, brewing method guides, and flavor analytics.
+![Brew timer](docs/screenshot.png)
 
-## Overview
+**Live:** https://krish2248.github.io/Coffee-Journal/
 
-Coffee Journal transforms handwritten tasting notes into an interactive, searchable digital archive. The platform documents over 60 specialty coffees from 25+ Indian roasters, providing insights into flavor profiles, processing methods, and brewing techniques that produce exceptional cups.
+A personal specialty-coffee journal and a brew timer for your morning cup. The site's counts and charts are computed from the data at build time, so they can't drift from it — currently 48 coffees from 23 roasters.
 
 ## Features
+- **Coffees**: every coffee with origin, process, roast, tasting notes, a flavour radar (acidity, sweetness, body, bitterness, aftertaste), an honest rating and review; filter by process/roast/roaster/rating, search, sort (animated reordering); a static page per coffee with "similar on my shelf".
+- **Brew timer** (installable, works offline): V60, AeroPress, French press, Chemex, moka pot, espresso, or one of five V60 recipes; scales water and pours from your dose and ratio; progress ring, big numbers, sound + vibration at each step, keeps the screen awake.
+- **Guide**: why the V60 works, five recipes (Daily 1:16, Hoffmann, Kasuya 4:6, single pour, flash-chilled iced), dial-in table, roast levels, varieties, flavour families.
+- **Stats**: rating by process, acidity by roast, rating spread, altitude vs rating, roaster leaderboard — each with its sample size and a plain takeaway (small samples are called small).
+- **Lab**: extraction yield from TDS, dose and beverage weight, on the brewing control chart.
+- **My cups**: your own journal, stored only in your browser, with JSON export/import and personal stats.
+- Themes: Espresso, Kraft paper (coffee-bag label), Lab (data sheet), plus the arcade themes.
 
-### Coffee Catalog
-- **Detailed Tasting Notes**: Each coffee entry includes origin, processing method, roast level, flavor notes, and personal ratings
-- **Flavor Profile Visualization**: Radar charts displaying acidity, sweetness, body, bitterness, and aftertaste metrics
-- **Category Filtering**: Browse by best coffees, worst experiences, premium offerings, and on-repeat favorites
+## Data
+`src/data/coffees.ts` — add a coffee or a roaster there (roasters have a `country`, so German roasters fit). Optional `price` enables price-per-cup stats; optional `affiliateUrl` shows a link labelled "affiliate".
 
-### Roaster Directory
-- **25+ Indian Roasters Profiled**: From Blue Tokai and Subko to smaller artisan roasters
-- **Roaster Ratings**: Aggregate scores based on coffee quality and consistency
-- **Specialty Information**: Each roaster's focus areas and processing expertise
-
-### Brewing Methods
-- **9 Brewing Techniques**: V60, AeroPress, French Press, Espresso, Chemex, Moka Pot, Cold Brew, Siphon, and South Indian Filter
-- **Step-by-Step Guides**: Detailed instructions with ratios, grind sizes, and timing
-- **Method Comparisons**: Difficulty ratings and flavor impact analysis
-
-### Coffee Knowledge Base
-- **Roast Level Guide**: Light to dark with temperature ranges and flavor characteristics
-- **Processing Methods**: Washed, Natural, Honey, Anaerobic, Carbonic Maceration, and experimental techniques
-- **Bean Varieties**: Arabica, Robusta, and Liberica with regional distributions
-
-## Tech Stack
-
-| Category | Technology |
-|----------|------------|
-| Framework | Astro 6.1 |
-| UI Library | React 19.2 |
-| Styling | Tailwind CSS 4.2 |
-| Animations | Framer Motion 12.38, GSAP 3.14 |
-| 3D Graphics | Three.js, React Three Fiber |
-| Charts | Recharts 3.8 |
-| Smooth Scrolling | Lenis 1.3 |
-
-## Project Structure
-
-```
-coffee-journal/
-├── src/
-│   ├── components/
-│   │   ├── 3d/           # Three.js components
-│   │   ├── pages/        # Page-level components
-│   │   ├── sections/     # Major UI sections
-│   │   └── ui/           # Reusable UI components
-│   ├── data/
-│   │   └── coffees.ts    # Complete coffee and roaster database
-│   ├── hooks/            # Custom React hooks
-│   ├── layouts/          # Astro layouts
-│   ├── pages/            # Astro pages
-│   └── styles/           # Global styles
-├── public/               # Static assets
-└── astro.config.mjs      # Astro configuration
-```
-
-## Data Model
-
-### Coffee Entry
-```typescript
-interface Coffee {
-  id: string;
-  name: string;
-  roaster: string;
-  origin: string;
-  region?: string;
-  process: string;
-  roast: 'Light' | 'Medium-Light' | 'Medium' | 'Medium-Dark' | 'Dark';
-  rating: number;
-  notes: string[];
-  flavorProfile: {
-    acidity: number;
-    sweetness: number;
-    body: number;
-    bitterness: number;
-    aftertaste: number;
-  };
-  brewMethod: string;
-  review: string;
-  date: string;
-}
-```
-
-### Roaster Entry
-```typescript
-interface Roaster {
-  id: string;
-  name: string;
-  location: string;
-  specialty: string;
-  rating: number;
-  description: string;
-  category?: ('good' | 'great-branding' | 'premium')[];
-}
-```
-
-## Getting Started
-
-### Prerequisites
-- Node.js 22.12.0 or higher
-- npm or pnpm
-
-### Installation
-
+## Run
 ```bash
-# Clone the repository
-git clone https://github.com/krish2248/coffee-journal.git
-cd coffee-journal
-
-# Install dependencies
 npm install
-
-# Start development server
 npm run dev
+npm run build   # static site in dist/, deployed by .github/workflows/deploy.yml
 ```
-
-### Available Commands
-
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start development server at localhost:4321 |
-| `npm run build` | Build production site to ./dist/ |
-| `npm run preview` | Preview production build locally |
-
-## Coffee Rating System
-
-The rating system uses a 0-5 scale based on overall cup quality:
-
-| Rating | Interpretation |
-|--------|----------------|
-| 5/5 | Exceptional - A memorable experience |
-| 4/5 | Great - Above average, would buy again |
-| 3/5 | Good - Solid, nothing remarkable |
-| 2/5 | Below Average - Notable flaws |
-| 1/5 | Poor - Significant quality issues |
-| 0/5 | Unacceptable - Defective or offensive |
-
-## Featured Roasters
-
-Some standout roasters from the collection:
-
-- **Savorworks Coffee**: Three coffees, three perfect scores. Consistent excellence.
-- **Handcrafted Cafe Roasters**: Pioneering alcohol bacteria culture processing.
-- **Subko Coffee**: Mumbai's leader in anaerobic naturals.
-- **Kapi Kottai**: Mind-blowing specialty experiences.
-- **Grey Soul Coffee**: Masters of sun-dried naturals.
-
-## Processing Methods Documented
-
-The journal covers both traditional and experimental processing:
-
-- Washed (Wet Process)
-- Natural (Dry Process)
-- Honey Processing
-- Anaerobic Natural
-- Carbonic Maceration
-- Alcohol Bacteria Culture
-- Bio-Dynamic Natural
-- Barrel Aging
-
-## Contributing
-
-This is a personal journal project, but suggestions for features or roasters to try are welcome. Open an issue to share recommendations.
-
-## License
-
-MIT License
-
-## Acknowledgments
-
-- All the Indian specialty coffee roasters pushing the boundaries of quality
-- The specialty coffee community for sharing knowledge and passion
-- V60 for being the brewing method of choice
+MIT licence. Merged from the earlier `coffee-app` field guide (its recipes and guides live under /guide/; its market charts were dropped because the figures had no cited source).

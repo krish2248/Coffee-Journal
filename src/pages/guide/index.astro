@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import { RECIPES, DIAL_IN } from '../../data/brew';
+import { url } from '../../lib/derive';
+const roasts = [
+  { name: 'Light', temp: '~196–205 °C', rc: '#c8a27a', flavour: 'Bright acidity, florals, fruit, tea-like body. The origin leads.', brew: 'Hotter water (94–96 °C), finer grind, longer contact.' },
+  { name: 'Medium-light', temp: '~205–210 °C', rc: '#a9784c', flavour: 'Sweetness catches up with acidity: stone fruit, caramel, honey.', brew: 'The pour-over sweet spot. Start at 94 °C.' },
+  { name: 'Medium', temp: '~210–220 °C', rc: '#7f4f2b', flavour: 'Balanced: chocolate, nuts, brown sugar, rounder body.', brew: 'Forgiving everywhere: filter, AeroPress, moka.' },
+  { name: 'Medium-dark', temp: '~220–225 °C', rc: '#5b3419', flavour: 'Bittersweet chocolate, spice, heavier body, low acidity.', brew: 'Cooler water (90–92 °C) and a coarser grind tame bitterness.' },
+  { name: 'Dark', temp: '225 °C+', rc: '#33190a', flavour: 'Smoky, roasty, bittersweet. The roast — not the bean — leads.', brew: 'Espresso and milk drinks; keep water around 88–90 °C.' },
+];
+const varieties = [
+  ['Geisha / Gesha', 'Jasmine, bergamot, tropical fruit. Famously delicate and famously expensive.'],
+  ['Bourbon', 'Sweet and balanced, with caramel and red fruit; a parent of many modern varieties.'],
+  ['Typica', 'One of the oldest cultivated varieties: clean, sweet, gentle acidity.'],
+  ['SL28', 'Kenya’s signature: blackcurrant, tomato-vine, intense juicy acidity.'],
+  ['Pacamara', 'Huge beans; complex, savoury-fruity, sometimes polarising.'],
+  ['Caturra', 'A compact Bourbon mutation: bright, citric, light body.'],
+];
+const families = [
+  ['Fruity', '#e74c3c', 'Berry, citrus, stone fruit, tropical, apple, grape'],
+  ['Floral', '#9b59b6', 'Jasmine, rose, bergamot, chamomile'],
+  ['Sweet', '#d4a24e', 'Chocolate, caramel, honey, brown sugar, vanilla'],
+  ['Nutty & cocoa', '#8b5e3c', 'Almond, hazelnut, cocoa nib, peanut'],
+  ['Spice', '#e67e22', 'Cinnamon, clove, cardamom, black pepper'],
+  ['Earthy & green', '#27ae60', 'Cedar, tobacco, herbal, green pepper'],
+];
+---
+<Base title="Coffee brewing guide — V60 recipes, roast levels, varieties and flavours" description="Five V60 recipes (the daily 1:16, Hoffmann, Kasuya 4:6, single pour, iced), a dial-in table, roast levels, bean varieties and a flavour vocabulary." active="Guide">
+  <h1>Brewing guide</h1>
+  <section>
+    <h2>Why the V60 is the benchmark</h2>
+    <div class="families">
+      <div class="card family" style="--fam:var(--crema)"><b>60° cone</b>A deep coffee bed: water passes through more grounds, pulling out clarity rather than mud.</div>
+      <div class="card family" style="--fam:var(--crema)"><b>Spiral ribs</b>Hold the paper off the ceramic so air escapes and water flows evenly.</div>
+      <div class="card family" style="--fam:var(--crema)"><b>One large hole</b>Flow isn't restricted — you steer extraction with grind, pour speed and structure.</div>
+      <div class="card family" style="--fam:var(--crema)"><b>Paper filter</b>Rinsed paper traps fines and oils for that tea-like, transparent cup.</div>
+    </div>
+  </section>
+  <section class="section">
+    <h2>Five V60 recipes</h2>
+    <div class="recipes">
+      {RECIPES.map((r) => (
+        <article class="card recipe">
+          <span class="chip">{r.tag} · {r.time}</span>
+          <h3>{r.name}</h3>
+          <p class="muted">{r.blurb}</p>
+          <dl><div><dt>Coffee</dt><dd>{r.dose} g</dd></div><div><dt>Water</dt><dd>{r.water} g</dd></div><div><dt>Temp</dt><dd>{r.temp}</dd></div><div><dt>Grind</dt><dd>{r.grind}</dd></div></dl>
+          <ol>{r.steps.map((s) => <li>{s}</li>)}</ol>
+          <p><b>Best for:</b> {r.bestFor}</p>
+          <a class="btn btn-primary" href={url(`brew/?recipe=${r.id}`)}>Brew this with the timer</a>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="section">
+    <h2>Taste, then adjust</h2>
+    <p class="muted">Sour and thin means under-extracted. Bitter and drying means over-extracted. Change one variable, then taste again.</p>
+    <table class="tbl"><thead><tr><th>What you taste</th><th>What to change</th></tr></thead><tbody>{DIAL_IN.map(([a, b]) => <tr><td>{a}</td><td>{b}</td></tr>)}</tbody></table>
+  </section>
+  <section class="section">
+    <h2>Roast levels</h2>
+    <div class="roasts">{roasts.map((r) => <div class="card roast" style={`--rc:${r.rc}`}><b>{r.name}</b><p class="muted"><small>{r.temp}</small></p><p>{r.flavour}</p><p class="muted"><small>{r.brew}</small></p></div>)}</div>
+    <p class="muted">Temperatures are typical bean-temperature ranges at the end of the roast; every roaster's machine reads differently.</p>
+  </section>
+  <section class="section">
+    <h2>Species and varieties</h2>
+    <p>Arabica (most specialty coffee: complex, higher acidity, less caffeine), Robusta (hardier, more caffeine, more bitter — common in espresso blends and in India), Liberica and Excelsa (rare, woody-fruity, big asymmetric beans).</p>
+    <table class="tbl"><tbody>{varieties.map(([n, d]) => <tr><td><b>{n}</b></td><td>{d}</td></tr>)}</tbody></table>
+  </section>
+  <section class="section">
+    <h2>A vocabulary for flavour</h2>
+    <div class="families">{families.map(([n, c, d]) => <div class="card family" style={`--fam:${c}`}><b>{n}</b><span class="muted">{d}</span></div>)}</div>
+    <p>Taste in four steps: <b>smell</b> the dry grounds, <b>slurp</b> to spray coffee across your palate, <b>name the family</b> first (fruity? nutty?), then narrow it down. Sweetness and acidity are easiest to notice as the cup cools.</p>
+  </section>
+</Base>

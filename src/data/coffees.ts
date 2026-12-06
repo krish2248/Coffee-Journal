@@ -23,18 +23,25 @@ export interface Coffee {
   variety?: string;
   image?: string;
   category?: ('best' | 'on-repeat' | 'premium' | 'worst' | 'great-branding')[];
+  /** Optional: what you paid, for price-per-100 g and price-per-cup stats. */
+  price?: { amount: number; currency: 'INR' | 'EUR'; grams: number };
+  /** Optional affiliate / shop link — always shown labelled as such. */
+  affiliateUrl?: string;
 }
 
 export interface Roaster {
   id: string;
   name: string;
   location: string;
+  /** Country of the roaster, e.g. 'India' or 'Germany'. */
+  country: string;
   website?: string;
   specialty: string;
   rating: number;
   description: string;
   image?: string;
   category?: ('good' | 'great-branding' | 'premium')[];
+  affiliateUrl?: string;
 }
 
 // ──────────────────────────────────────
@@ -46,6 +53,7 @@ export const roasters: Roaster[] = [
     id: 'blue-tokai',
     name: 'Blue Tokai',
     location: 'India',
+    country: 'India',
     specialty: 'Indian Single Origins & Blends',
     rating: 4,
     description: "India's pioneering specialty coffee roaster. Known for direct trade relationships with Indian estates, consistent quality, and a massive catalog ranging from beginner-friendly blends to competition-grade micro-lots.",
@@ -55,6 +63,7 @@ export const roasters: Roaster[] = [
     id: 'subko',
     name: 'Subko Coffee',
     location: 'Mumbai, India',
+    country: 'India',
     specialty: 'Experimental & Anaerobic Processing',
     rating: 5,
     description: "Mumbai's most exciting roaster, pushing boundaries with anaerobic naturals and experimental fermentation. Every release feels like an event. Consistently delivers mind-blowing cups.",
@@ -64,6 +73,7 @@ export const roasters: Roaster[] = [
     id: 'ifkis',
     name: 'Ifkis Coffee',
     location: 'India',
+    country: 'India',
     specialty: 'Bold Specialty Roasts',
     rating: 5,
     description: 'Ifkis delivers exceptional quality with standout offerings like Vibrant Vino. One of the most consistent 5/5 roasters in my collection.',
@@ -73,6 +83,7 @@ export const roasters: Roaster[] = [
     id: 'third-wave',
     name: 'Third Wave Coffee',
     location: 'Bangalore, India',
+    country: 'India',
     specialty: 'Accessible Specialty',
     rating: 1,
     description: 'Widely available chain. While they made specialty coffee mainstream in India, the quality has been inconsistent. Their Chikmanglur Single Origin was my worst coffee experience in 6 months — a 0/5.',
@@ -81,6 +92,7 @@ export const roasters: Roaster[] = [
     id: 'curious-life',
     name: 'Curious Life Coffee',
     location: 'India',
+    country: 'India',
     specialty: 'Micro-lots',
     rating: 3,
     description: 'Small batch roaster with decent offerings. The Unknown Coffee scored a 3.5/5 — solid but not exceptional.',
@@ -89,6 +101,7 @@ export const roasters: Roaster[] = [
     id: 'cj',
     name: 'CJ Coffee',
     location: 'India',
+    country: 'India',
     specialty: 'Collaborations & Unique Blends',
     rating: 5,
     description: 'Exceptional roaster known for creative collaborations. Their White Honey (with Coffeeverse) and collabs with Blue Tokai are outstanding.',
@@ -98,6 +111,7 @@ export const roasters: Roaster[] = [
     id: 'veronica',
     name: 'Veronica Coffee',
     location: 'India',
+    country: 'India',
     specialty: 'Honey & Sundried Processes',
     rating: 5,
     description: 'Veronica delivers perfection. Nosy Lucy from Baba Budangiri with honey sundried processing is a 5/5 masterpiece. An absolute gem of a roaster.',
@@ -107,6 +121,7 @@ export const roasters: Roaster[] = [
     id: 'toffee-coffee',
     name: 'Toffee Coffee Roasters',
     location: 'India',
+    country: 'India',
     specialty: 'Wide Range — Hit or Miss',
     rating: 1,
     description: "A mixed bag. Their Tangerine is an incredible 5/5, and Barbara Estate is solid. But the cold brews score a flat 0 and Blueberry Mocha was terrible. You never know what you are going to get.",
@@ -115,6 +130,7 @@ export const roasters: Roaster[] = [
     id: 'naivo',
     name: 'Naivo Coffee',
     location: 'India',
+    country: 'India',
     specialty: 'Estate Coffees',
     rating: 5,
     description: 'High-rated roaster with a focus on estate-specific offerings. Seethagundu Estate and Thogarihunkal Honey showcase their commitment to quality.',
@@ -124,6 +140,7 @@ export const roasters: Roaster[] = [
     id: 'fraction-9',
     name: 'Fraction 9 Coffee',
     location: 'India',
+    country: 'India',
     specialty: 'Specialty Blends',
     rating: 5,
     description: 'A 5/5 rated roaster. Crimson Gold is an absolute stunner — one of the best coffees I have had. Winter Berry is decent too.',
@@ -133,6 +150,7 @@ export const roasters: Roaster[] = [
     id: 'corridor-seven',
     name: 'Corridor Seven Coffee',
     location: 'New Delhi, India',
+    country: 'India',
     specialty: 'Filter Coffee',
     rating: 3,
     description: "Delhi's specialty roaster. Their Grapefruit Anaerobic Natural was disappointing at 2/5 despite the interesting processing method.",
@@ -141,6 +159,7 @@ export const roasters: Roaster[] = [
     id: 'araku',
     name: 'Araku Coffee',
     location: 'Araku Valley, India',
+    country: 'India',
     specialty: 'Tribal Estate Coffees',
     rating: 4,
     description: "From the beautiful Araku Valley. Early Harvest Natural Process is a perfect 5/5 — one of my best coffees ever. Signature Washed was weaker at 2/5. When they hit, they hit hard.",
@@ -150,6 +169,7 @@ export const roasters: Roaster[] = [
     id: 'grey-soul',
     name: 'Grey Soul Coffee',
     location: 'India',
+    country: 'India',
     specialty: 'Fruit Naturals & Sun Dried',
     rating: 5,
     description: 'Grey Soul specializes in natural processed, sun-dried coffees that burst with fruit. Their Fruit Naturals is a perfect 5/5. Exceptional.',
@@ -159,6 +179,7 @@ export const roasters: Roaster[] = [
     id: 'palanimalai',
     name: 'Palanimalai Coffee',
     location: 'Tamil Nadu, India',
+    country: 'India',
     specialty: 'South Indian Estate Coffee',
     rating: 3,
     description: 'Estate coffee from the Palanimalai hills. Ammikulam Estate Natural was disappointing at 1/5. Has potential but needs refinement.',
@@ -167,6 +188,7 @@ export const roasters: Roaster[] = [
     id: 'gb-roasters',
     name: 'GB Roasters',
     location: 'India',
+    country: 'India',
     specialty: 'Ethiopian & International Origins',
     rating: 5,
     description: 'One of the few Indian roasters sourcing incredible Ethiopian beans. Their Hamasho Village Natural from Ethiopia is a perfect 5/5 — world-class quality.',
@@ -176,6 +198,7 @@ export const roasters: Roaster[] = [
     id: 'kintry',
     name: 'Kintry Coffee',
     location: 'India',
+    country: 'India',
     specialty: 'General Specialty',
     rating: 3,
     description: 'Rated 3/5 overall. Only tried one offering which scored 1/5. Need to explore more before passing final judgment.',
@@ -184,6 +207,7 @@ export const roasters: Roaster[] = [
     id: 'tulum',
     name: 'Tulum Coffee',
     location: 'India',
+    country: 'India',
     specialty: 'Estate Specialties',
     rating: 5,
     description: 'Tulum is exceptional. Durgamadhata Estate scored a perfect 5/5. A roaster that clearly cares about quality at every step.',
@@ -193,6 +217,7 @@ export const roasters: Roaster[] = [
     id: 'kapi-kottai',
     name: 'Kapi Kottai',
     location: 'India',
+    country: 'India',
     specialty: 'Mind-Blowing Specialty',
     rating: 5,
     description: 'Mind = Blown. That is literally what I wrote in my journal. Kapi Kottai delivers an experience that transcends normal coffee. A must-try for any specialty enthusiast.',
@@ -202,6 +227,7 @@ export const roasters: Roaster[] = [
     id: 'savorworks',
     name: 'Savorworks Coffee',
     location: 'India',
+    country: 'India',
     specialty: 'Natural Process & Blends',
     rating: 5,
     description: "Savorworks is perfection. Three coffees, three 5/5 scores. Bossi's Wife blend, Hisenberg Riverdale Natural, and Fruit Bomb — every single one is extraordinary. The best hit rate of any roaster in my collection.",
@@ -211,6 +237,7 @@ export const roasters: Roaster[] = [
     id: 'handcrafted',
     name: 'Handcrafted Cafe Roasters',
     location: 'India',
+    country: 'India',
     specialty: 'Experimental & Bacteria Culture Processing',
     rating: 5,
     description: 'Handcrafted pushes the absolute frontier of coffee processing. Their Alcohol Bacteria Culture coffee from Ratnagiri and Chikmanglur is unlike anything else. Orchardale Estate is another perfect 5/5.',
@@ -220,6 +247,7 @@ export const roasters: Roaster[] = [
     id: 'ambrosia',
     name: 'Ambrosia Roasters',
     location: 'India',
+    country: 'India',
     specialty: 'Estate Single Origins',
     rating: 5,
     description: 'Named after the food of the gods, and they deliver. Udayagiri Estate at 4/5 shows their consistent high quality.',
@@ -229,6 +257,7 @@ export const roasters: Roaster[] = [
     id: 'coffeeverse',
     name: 'Coffeeverse',
     location: 'India',
+    country: 'India',
     specialty: 'Bio-Dynamic & Natural Filters',
     rating: 5,
     description: 'Coffeeverse explores the cutting edge with bio-dynamic natural filter coffees. Moonlit Manay was a miss at 1/5, but their Bio-Dynamic Natural Filter at 3/5 shows the potential.',
@@ -238,6 +267,7 @@ export const roasters: Roaster[] = [
     id: 'kulp',
     name: 'Kulp Coffee',
     location: 'India',
+    country: 'India',
     specialty: 'Barrel-Aged & Experimental',
     rating: 1,
     description: 'Tried their Barrel Whiskey Aged coffee — an interesting concept but scored only 1/5. The barrel aging overpowered the coffee character.',
