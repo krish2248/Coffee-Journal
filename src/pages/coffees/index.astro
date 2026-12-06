@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import { coffees, roasters } from '../../data/coffees';
+import { url, processFamily, roastOrder } from '../../lib/derive';
+import { radar } from '../../lib/charts';
+const stars = (n: number) => '★'.repeat(Math.round(n)) + '<span class="off">' + '★'.repeat(5 - Math.round(n)) + '</span>';
+const families = [...new Set(coffees.map((c) => processFamily(c.process)))].sort();
+const per100 = (c: (typeof coffees)[number]) => (c.price ? (c.price.amount / c.price.grams) * 100 : '');
+---
+<Base title={`All ${coffees.length} coffees — tasting notes and flavour profiles`} description={`Tasting notes, flavour radar and ratings for ${coffees.length} specialty coffees from ${roasters.length} roasters.`} active="Coffees">
+  <h1>The coffees</h1>
+  <p class="lede">{coffees.length} coffees, each with a flavour profile, process, roast and an honest rating.</p>
+  <form class="card filters" id="filters">
+    <label>Search <input name="q" placeholder="Name, note, origin…" /></label>
+    <label>Process <select name="process"><option value="">All</option>{families.map((f) => <option>{f}</option>)}</select></label>
+    <label>Roast <select name="roast"><option value="">All</option>{roastOrder.map((r) => <option>{r}</option>)}</select></label>
+    <label>Roaster <select name="roaster"><option value="">All</option>{roasters.map((r) => <option value={r.id}>{r.name}</option>)}</select></label>
+    <label>Min rating <select name="min"><option value="0">Any</option><option value="3">3+</option><option value="4">4+</option><option value="5">5</option></select></label>
+    <label>Sort <select name="sort"><option value="rating">Rating</option><option value="date">Newest</option><option value="name">Name</option><option value="acidity">Acidity</option><option value="price">Price per 100 g</option></select></label>
+  </form>
+  <p class="count-line" aria-live="polite"><span id="shown">{coffees.length}</span> of {coffees.length} shown</p>
+  <div class="grid" id="list">
+    {coffees.map((c) => (
+      <a class="card coffee" href={url(`coffees/${c.id}/`)} data-batch={c.date.replaceAll('-', '')} data-score={c.rating}
+        data-name={c.name} data-search={`${c.name} ${c.roaster} ${c.origin} ${c.region ?? ''} ${c.notes.join(' ')}`.toLowerCase()}
+        data-process={processFamily(c.process)} data-roast={c.roast} data-roaster={c.roasterId} data-rating={c.rating} data-date={c.date}
+        data-acidity={c.flavorProfile.acidity} data-price={per100(c)}>
+        <div><h3>{c.name}</h3><p class="roaster">{c.roaster} · {c.origin}</p></div>
+        <Fragment set:html={radar(c.flavorProfile, 110, false)} />
+        <span class="stars" set:html={stars(c.rating)} aria-label={`${c.rating} out of 5`} />
+        <div class="tags"><span class="chip">{c.process}</span><span class="chip">{c.roast}</span>{c.notes.slice(0, 2).map((n) => <span class="chip">{n}</span>)}</div>
+      </a>
+    ))}
+  </div>
+  <script>
+    const form = document.getElementById('filters') as HTMLFormElement;
+    const list = document.getElementById('list')!;
+    const cards = [...list.children] as HTMLElement[];
+    const apply = () => {
+      const f = new FormData(form);
+      const q = String(f.get('q') ?? '').toLowerCase().trim();
+      const sort = String(f.get('sort'));
+      const visible = cards.filter((c) => {
+        const ok = (!q || c.dataset.search!.includes(q)) && (!f.get('process') || c.dataset.process === f.get('process')) && (!f.get('roast') || c.dataset.roast === f.get('roast')) && (!f.get('roaster') || c.dataset.roaster === f.get('roaster')) && Number(c.dataset.rating) >= Number(f.get('min'));
+        c.hidden = !ok;
+        return ok;
+      });
+      const key = (c: HTMLElement) => (sort === 'name' ? c.dataset.name! : sort === 'date' ? c.dataset.date! : sort === 'price' ? Number(c.dataset.price || Infinity) : Number(c.dataset[sort]));
+      const dir = sort === 'name' || sort === 'price' ? 1 : -1;
+      // FLIP: remember positions, reorder, animate from the old position
+      const before = new Map(visible.map((c) => [c, c.getBoundingClientRect()]));
+      cards.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * dir; }).forEach((c) => list.append(c));
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const [c, r] of before) {
+        const n = c.getBoundingClientRect();
+        if (r.top !== n.top || r.left !== n.left) c.animate([{ transform: `translate(${r.left - n.left}px, ${r.top - n.top}px)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      }
+      document.getElementById('shown')!.textContent = String(visible.length);
+    };
+    form.addEventListener('input', apply);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    apply();
+  </script>
+</Base>

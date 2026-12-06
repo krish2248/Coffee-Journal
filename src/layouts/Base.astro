@@ -1,0 +1,53 @@
+---
+import '../kit/arcade.css';
+import '../styles/site.css';
+import { url } from '../lib/derive';
+interface Props { title: string; description: string; active?: string }
+const { title, description, active } = Astro.props;
+const nav = [
+  ['', 'Journal'], ['coffees/', 'Coffees'], ['roasters/', 'Roasters'], ['brew/', 'Brew timer'], ['guide/', 'Guide'], ['stats/', 'Stats'], ['lab/', 'Lab'], ['journal/', 'My cups'],
+];
+---
+<!doctype html>
+<html lang="en" data-theme="espresso">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1a110b" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="manifest" href={url('manifest.webmanifest')} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <script is:inline>try{var t=JSON.parse(localStorage.getItem('coffee:theme')||'null');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  </head>
+  <body>
+    <div id="app">
+      <nav class="site-nav" aria-label="Sections">
+        {nav.map(([href, label]) => <a href={url(href)} aria-current={active === label ? 'page' : undefined}>{label}</a>)}
+      </nav>
+      <main id="main"><slot /></main>
+      <footer class="foot">
+        <span>A tasting journal by <a href="https://github.com/krish2248">Krish Soni</a></span>
+        <a href="https://github.com/krish2248/Coffee-Journal">Source</a>
+        <a href="https://krish2248.github.io/arcade/">More projects</a>
+        <span>Links marked “affiliate” may earn a small commission.</span>
+      </footer>
+    </div>
+    <script>
+      import { mountHubBar, initTheme } from '../kit/kit';
+      initTheme('coffee', 'espresso');
+      mountHubBar(document.getElementById('app')!, {
+        gameId: 'coffee',
+        title: 'Coffee Journal',
+        extraThemes: [
+          { id: 'espresso', label: 'Espresso' },
+          { id: 'kraft', label: 'Kraft paper' },
+          { id: 'lab', label: 'Lab' },
+        ],
+      });
+      if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+    </script>
+  </body>
+</html>

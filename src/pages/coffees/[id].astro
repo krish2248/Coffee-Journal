@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import { coffees, roasters } from '../../data/coffees';
+import { url } from '../../lib/derive';
+import { radar } from '../../lib/charts';
+export function getStaticPaths() {
+  return coffees.map((c) => ({ params: { id: c.id } }));
+}
+const c = coffees.find((x) => x.id === Astro.params.id)!;
+const r = roasters.find((x) => x.id === c.roasterId);
+const similar = coffees
+  .filter((x) => x.id !== c.id)
+  .map((x) => ({ x, d: Object.keys(c.flavorProfile).reduce((s, k) => s + (x.flavorProfile[k as keyof typeof c.flavorProfile] - c.flavorProfile[k as keyof typeof c.flavorProfile]) ** 2, 0) }))
+  .sort((a, b) => a.d - b.d)
+  .slice(0, 3);
+---
+<Base title={`${c.name} by ${c.roaster} — tasting notes (${c.rating}/5)`} description={`${c.name}: ${c.process}, ${c.roast} roast from ${c.origin}. Notes of ${c.notes.join(', ')}. ${c.review.slice(0, 120)}`} active="Coffees">
+  <p><a href={url('coffees/')}>← All coffees</a></p>
+  <article class="detail">
+    <div>
+      <p class="kicker">{c.roaster}</p>
+      <h1>{c.name}</h1>
+      <p class="stars" aria-label={`${c.rating} out of 5`}>{'★'.repeat(Math.round(c.rating))}<span class="off">{'★'.repeat(5 - Math.round(c.rating))}</span> <span class="muted">{c.rating}/5</span></p>
+      <p class="lede">{c.review}</p>
+      <dl class="spec">
+        <dt>Origin</dt><dd>{c.origin}{c.region ? `, ${c.region}` : ''}</dd>
+        <dt>Process</dt><dd>{c.process}</dd>
+        <dt>Roast</dt><dd>{c.roast}</dd>
+        {c.elevation && <><dt>Altitude</dt><dd>{c.elevation}</dd></>}
+        {c.variety && <><dt>Variety</dt><dd>{c.variety}</dd></>}
+        <dt>Brewed as</dt><dd>{c.brewMethod}</dd>
+        <dt>Tasting notes</dt><dd>{c.notes.join(' · ')}</dd>
+        <dt>Tasted</dt><dd>{c.date}</dd>
+        {c.price && <><dt>Price</dt><dd>{c.price.amount} {c.price.currency} / {c.price.grams} g</dd></>}
+      </dl>
+      {c.affiliateUrl && <p><a class="affiliate" href={c.affiliateUrl} rel="sponsored noopener">Buy this coffee</a></p>}
+      {r && <p class="muted">Roaster: {r.name}, {r.location}. {r.description}</p>}
+    </div>
+    <div>
+      <Fragment set:html={radar(c.flavorProfile, 300, true)} />
+      <h2>Similar on my shelf</h2>
+      <ul>{similar.map(({ x }) => <li><a href={url(`coffees/${x.id}/`)}>{x.name}</a> <span class="muted">— {x.roaster}, {x.rating}/5</span></li>)}</ul>
+      <p><a class="btn" href={url(`brew/?method=${c.brewMethod.toLowerCase().includes('aero') ? 'aeropress' : c.brewMethod.toLowerCase().includes('press') ? 'french-press' : 'v60'}`)}>Brew like this</a></p>
+    </div>
+  </article>
+</Base>

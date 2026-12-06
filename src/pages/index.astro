@@ -1,8 +1,44 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import App from '../components/App';
+import Base from '../layouts/Base.astro';
+import { coffees } from '../data/coffees';
+import { counts, url } from '../lib/derive';
+import { radar } from '../lib/charts';
+const best = [...coffees].sort((a, b) => b.rating - a.rating || b.date.localeCompare(a.date)).slice(0, 6);
+const stars = (n: number) => '★'.repeat(Math.round(n)) + '<span class="off">' + '★'.repeat(5 - Math.round(n)) + '</span>';
 ---
-
-<Layout>
-	<App client:load />
-</Layout>
+<Base title="Coffee Journal — specialty coffee tasting notes, brew timer and stats" description={`A personal specialty-coffee journal: ${counts.coffees} coffees from ${counts.roasters} roasters with flavour profiles, a brew timer, recipes and honest stats.`} active="Journal">
+  <section class="hero">
+    <div>
+      <p class="kicker">A specialty coffee journal</p>
+      <h1>Every cup, <em>written down.</em></h1>
+      <p class="lede">Tasting notes, flavour profiles and brutally honest ratings for every bag I've brewed — plus a brew timer for your morning cup and a journal for your own.</p>
+      <div class="facts">
+        <div><b class="tabular">{counts.coffees}</b><span>coffees tasted</span></div>
+        <div><b class="tabular">{counts.roasters}</b><span>roasters</span></div>
+        <div><b class="tabular">{counts.fiveStar}</b><span>rated 5/5</span></div>
+      </div>
+      <div class="row"><a class="btn btn-primary" href={url('brew/')}>Start a brew</a><a class="btn" href={url('coffees/')}>Browse the coffees</a></div>
+    </div>
+    <svg class="pour" viewBox="0 0 200 220" aria-hidden="true">
+      <g class="steam"><path d="M80 70c-8-12 8-18 0-30"/><path d="M100 64c-8-12 8-18 0-30"/><path d="M120 70c-8-12 8-18 0-30"/></g>
+      <line class="stream" x1="100" y1="0" x2="100" y2="120"/>
+      <defs><clipPath id="cup"><path d="M48 96h104l-10 92a14 14 0 0 1-14 12H72a14 14 0 0 1-14-12z"/></clipPath></defs>
+      <g clip-path="url(#cup)"><rect class="level" x="40" y="104" width="120" height="100" fill="#5a2e12"/><rect class="level" x="40" y="104" width="120" height="8" fill="#c8915a"/></g>
+      <path d="M48 96h104l-10 92a14 14 0 0 1-14 12H72a14 14 0 0 1-14-12z" fill="none" stroke="currentColor" stroke-width="4" style="color:var(--text)"/>
+      <path d="M152 116h10a16 16 0 0 1 0 32h-13" fill="none" stroke="currentColor" stroke-width="4" style="color:var(--text)"/>
+    </svg>
+  </section>
+  <section class="section">
+    <h2>Top of the shelf</h2>
+    <div class="grid">
+      {best.map((c) => (
+        <a class="card coffee" href={url(`coffees/${c.id}/`)} data-batch={c.date.replaceAll('-', '')} data-score={c.rating}>
+          <div><h3>{c.name}</h3><p class="roaster">{c.roaster}</p></div>
+          <Fragment set:html={radar(c.flavorProfile, 110, false)} />
+          <span class="stars" set:html={stars(c.rating)} aria-label={`${c.rating} out of 5`} />
+          <div class="tags"><span class="chip">{c.process}</span><span class="chip">{c.roast}</span></div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
