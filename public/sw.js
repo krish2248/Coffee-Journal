@@ -1,5 +1,5 @@
 // Offline support: network-first for pages (fresh content), cache-first for assets.
-const CACHE = 'coffee-v2';
+const CACHE = 'coffee-v3';
 const CORE = ['/Coffee-Journal/', '/Coffee-Journal/brew/', '/Coffee-Journal/guide/', '/Coffee-Journal/journal/'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

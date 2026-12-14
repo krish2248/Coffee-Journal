@@ -13,7 +13,7 @@ A personal specialty-coffee journal and a brew timer for your morning cup. The s
 - **Stats**: rating by process, acidity by roast, rating spread, altitude vs rating, roaster leaderboard — each with its sample size and a plain takeaway (small samples are called small).
 - **Lab**: extraction yield from TDS, dose and beverage weight, on the brewing control chart.
 - **My cups**: your own journal, stored only in your browser, with JSON export/import and personal stats.
-- Themes: Espresso, Kraft paper (coffee-bag label), Lab (data sheet), plus the arcade themes.
+- Themes: Kraft paper (default, coffee-bag label), Espresso, Lab (data sheet) and Dark (2048-Dark palette: near-black, jade green accent).
 
 ## Data
 `src/data/coffees.ts` — add a coffee or a roaster there (roasters have a `country`, so German roasters fit). Optional `price` enables price-per-cup stats; optional `affiliateUrl` shows a link labelled "affiliate".

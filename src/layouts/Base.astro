@@ -9,18 +9,18 @@ const nav = [
 ];
 ---
 <!doctype html>
-<html lang="en" data-theme="espresso">
+<html lang="en" data-theme="kraft">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#1a110b" />
+    <meta name="theme-color" content="#c9a77c" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="manifest" href={url('manifest.webmanifest')} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <script is:inline>try{var t=JSON.parse(localStorage.getItem('coffee:theme')||'null');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+    <script is:inline>try{var t=JSON.parse(localStorage.getItem('coffee:theme')||'null');if(['kraft','espresso','lab','dark'].indexOf(t)>=0)document.documentElement.dataset.theme=t}catch(e){}</script>
   </head>
   <body>
     <div id="app">
@@ -36,16 +36,19 @@ const nav = [
       </footer>
     </div>
     <script>
-      import { mountHubBar, initTheme } from '../kit/kit';
-      initTheme('coffee', 'espresso');
+      import { mountHubBar, initTheme, setTheme } from '../kit/kit';
+      // Kraft paper is the default; a saved arcade theme (Light, Neon, Paper, Terminal) falls back to it.
+      if (!['kraft', 'espresso', 'lab', 'dark'].includes(initTheme('coffee', 'kraft'))) setTheme('coffee', 'kraft');
       mountHubBar(document.getElementById('app')!, {
         gameId: 'coffee',
         title: 'Coffee Journal',
         extraThemes: [
-          { id: 'espresso', label: 'Espresso' },
           { id: 'kraft', label: 'Kraft paper' },
+          { id: 'espresso', label: 'Espresso' },
           { id: 'lab', label: 'Lab' },
+          { id: 'dark', label: 'Dark' },
         ],
+        hideHubThemes: ['light', 'neon', 'paper', 'terminal'],
       });
       if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register(`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}sw.js`).catch(() => {});
     </script>
