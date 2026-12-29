@@ -9,18 +9,18 @@ const nav = [
 ];
 ---
 <!doctype html>
-<html lang="en" data-theme="kraft">
+<html lang="en" data-theme="lab">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#c9a77c" />
+    <meta name="theme-color" content="#f4f6f8" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="manifest" href={url('manifest.webmanifest')} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <script is:inline>try{var t=JSON.parse(localStorage.getItem('coffee:theme')||'null');if(['kraft','espresso','lab','dark'].indexOf(t)>=0)document.documentElement.dataset.theme=t}catch(e){}</script>
+    <script is:inline>try{var t=JSON.parse(localStorage.getItem('coffee:theme2')||'null');if(['lab','kraft'].indexOf(t)>=0)document.documentElement.dataset.theme=t}catch(e){}</script>
   </head>
   <body>
     <div id="app">
@@ -31,25 +31,14 @@ const nav = [
       <footer class="foot">
         <span>A tasting journal by <a href="https://github.com/krish2248">Krish Soni</a></span>
         <a href="https://github.com/krish2248/Coffee-Journal">Source</a>
-        <a href="https://krish2248.github.io/arcade/">More projects</a>
         <span>Links marked “affiliate” may earn a small commission.</span>
       </footer>
     </div>
     <script>
-      import { mountHubBar, initTheme, setTheme } from '../kit/kit';
-      // Kraft paper is the default; a saved arcade theme (Light, Neon, Paper, Terminal) falls back to it.
-      if (!['kraft', 'espresso', 'lab', 'dark'].includes(initTheme('coffee', 'kraft'))) setTheme('coffee', 'kraft');
-      mountHubBar(document.getElementById('app')!, {
-        gameId: 'coffee',
-        title: 'Coffee Journal',
-        extraThemes: [
-          { id: 'kraft', label: 'Kraft paper' },
-          { id: 'espresso', label: 'Espresso' },
-          { id: 'lab', label: 'Lab' },
-          { id: 'dark', label: 'Dark' },
-        ],
-        hideHubThemes: ['light', 'neon', 'paper', 'terminal'],
-      });
+      import { mountHubBar, initTheme } from '../kit/kit';
+      const themes = [{ id: 'lab', label: 'Lab' }, { id: 'kraft', label: 'Kraft paper' }];
+      initTheme('coffee', 'lab', themes.map((t) => t.id));
+      mountHubBar(document.getElementById('app')!, { gameId: 'coffee', title: 'Coffee Journal', home: import.meta.env.BASE_URL, themes });
       if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register(`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}sw.js`).catch(() => {});
     </script>
   </body>
